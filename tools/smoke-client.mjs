@@ -340,7 +340,7 @@ const settingsMarkup = render(React.createElement(settingsSlot.component, {
   openSession: () => true,
   initialSettings: petSettings,
 }))
-for (const key of ['group.pet', 'group.voice', 'group.notify', 'group.life', 'row.moodAuto', 'row.ramble', 'row.sfxTest', 'row.volume']) {
+for (const key of ['group.pet', 'group.voice', 'group.notify', 'group.life', 'row.moodAuto', 'row.ramble', 'row.sfxTest', 'row.volume', 'row.diaryAt', 'row.modelPerDay', 'row.modelPerHour']) {
   if (!settingsMarkup.includes(key)) throw new Error(`设置页缺少分组/行：${key}`)
 }
 for (const gone of ['group.data', 'row.petEnabled', 'row.petSize', 'row.dreamCompose', 'action.forceDream', 'action.clearMemory', 'action.selftest', 'row.voiceId', 'row.autoRead', 'row.maxChars', 'action.clearAudio']) {
@@ -384,7 +384,7 @@ const aboutMarkup = render(React.createElement(exported.__test.KakaAbout, {
     phase: 'awake',
   },
 }))
-for (const key of ['dsc-kaka-hero', 'dsc-kaka-halo', 'dsc-kaka-name', '钳子准备好了', 'about.companion', 'about.birthday', 'about.turns', 'about.memory', 'about.voice', 'mood.idle', 'phase.awake']) {
+for (const key of ['dsc-kaka-hero', 'dsc-kaka-halo', 'dsc-kaka-name', '钳子准备好了', 'about.companion', 'about.birthday', 'about.turns', 'about.memory', 'about.voice', 'mood.idle', 'phase.awake', 'hb.line', 'hb.beat']) {
   if (!aboutMarkup.includes(key)) throw new Error('关于页缺少：' + key)
 }
 if (!/11 月 14 日/.test(aboutMarkup)) throw new Error('关于页缺少生日日期')

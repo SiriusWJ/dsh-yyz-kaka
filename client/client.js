@@ -46,6 +46,14 @@ window.__ModuleLoader__.load({
         'pet.pokeTip': '点一下 = 戳戳她',
         'settings.title': '咔咔',
         'settings.subtitle': '宠物、声音、提示与作息',
+        'row.diaryAt': '写日记时间',
+        'row.diaryAt.desc': '到点只写一次；默认 23:00。',
+        'row.modelPerDay': '每天模型次数',
+        'row.modelPerDay.desc': '心跳最多开几轮模型（写日记/关心）；0 = 只写日记不主动。',
+        'row.modelPerHour': '每小时模型次数',
+        'hb.line': '心跳 · 下次 {next} · 今天 {used}/{max} 次',
+        'hb.pending': '待定',
+        'hb.beat': '拍一下',
         'view.title': '咔咔',
         'view.diary': '日记',
         'view.empty': '这里还空着',
@@ -119,6 +127,14 @@ window.__ModuleLoader__.load({
         'pet.pokeTip': 'Click to poke her',
         'settings.title': 'Kaka',
         'settings.subtitle': 'Pet, sounds, notifications and rhythm',
+        'row.diaryAt': 'Diary time',
+        'row.diaryAt.desc': 'Writes once at this time; default 23:00.',
+        'row.modelPerDay': 'Model beats / day',
+        'row.modelPerDay.desc': 'Max model rounds the heartbeat may open; 0 = diary only.',
+        'row.modelPerHour': 'Model beats / hour',
+        'hb.line': 'Heartbeat · next {next} · today {used}/{max}',
+        'hb.pending': 'idle',
+        'hb.beat': 'Beat now',
         'view.title': 'Kaka',
         'view.diary': 'Journal',
         'view.empty': 'Nothing here yet',
@@ -1086,6 +1102,8 @@ window.__ModuleLoader__.load({
       }
 
       var savedLabel = savedAt ? t('common.saved') : ''
+      // 老配置里可能没有 heartbeat 段，读的时候兜底，别让设置页因为缺字段整块崩
+      var hbSettings = settings.heartbeat || {}
 
       return h('div', { className: 'dsc-kaka-settings' },
         h('style', null, SETTINGS_CSS),
@@ -1159,6 +1177,24 @@ window.__ModuleLoader__.load({
               type: 'number', min: 1, max: 8, step: 1,
               className: 'dsc-kaka-num', value: settings.life.idleHours,
               onChange: function (event) { patch('life', 'idleHours', Number(event.target.value) || 3) },
+            })),
+          h(Row, { label: t('row.diaryAt'), desc: t('row.diaryAt.desc') },
+            h('input', {
+              className: 'dsc-kaka-text', value: settings.life.diaryAt || '23:00',
+              placeholder: '23:00',
+              onChange: function (event) { patch('life', 'diaryAt', event.target.value) },
+            })),
+          h(Row, { label: t('row.modelPerDay'), desc: t('row.modelPerDay.desc') },
+            h('input', {
+              type: 'number', min: 0, max: 12, step: 1,
+              className: 'dsc-kaka-num', value: hbSettings.modelPerDay ?? 3,
+              onChange: function (event) { patch('heartbeat', 'modelPerDay', Number(event.target.value) || 0) },
+            })),
+          h(Row, { label: t('row.modelPerHour') },
+            h('input', {
+              type: 'number', min: 0, max: 4, step: 1,
+              className: 'dsc-kaka-num', value: hbSettings.modelPerHour ?? 1,
+              onChange: function (event) { patch('heartbeat', 'modelPerHour', Number(event.target.value) || 0) },
             }))),
 
       )
@@ -1211,6 +1247,8 @@ window.__ModuleLoader__.load({
       '.dsc-kaka-pill{font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary)}',
       '.dsc-kaka-pill.is-brand{color:var(--dsw-alias-brand-primary);border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent)}',
       '.dsc-kaka-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}',
+      '.dsc-kaka-hb{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--dsw-alias-border-l1);font-size:11.5px;color:var(--dsw-alias-label-secondary)}',
+      '.dsc-kaka-hb .dsc-kaka-btn{margin-left:auto}',
       '.dsc-kaka-cell{padding:8px 10px;border-radius:10px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1)}',
       '.dsc-kaka-cell-k{font-size:9.5px;letter-spacing:.08em;color:var(--dsw-alias-label-secondary)}',
       '.dsc-kaka-cell-v{font-size:13.5px;font-weight:650;margin-top:3px;white-space:nowrap;color:var(--dsw-alias-label-primary)}',
@@ -1441,6 +1479,20 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dsc-kaka-cell-k' }, cell.k),
             h('div', { className: 'dsc-kaka-cell-v' }, cell.v))
         })),
+        h('div', { className: 'dsc-kaka-hb' },
+          h('span', null, (function () {
+            var hb = data.heartbeat || {}
+            var next = hb.nextInMs > 0 ? Math.max(1, Math.round(hb.nextInMs / 60000)) : 0
+            return t('hb.line')
+              .replace('{next}', next > 0 ? next + ' ' + t('about.minutes') : t('hb.pending'))
+              .replace('{used}', String(hb.modelUsed || 0))
+              .replace('{max}', String(hb.modelPerDay || 0))
+          })()),
+          h('button', {
+            type: 'button',
+            className: 'dsc-kaka-btn',
+            onClick: function () { postJson(API + '/heartbeat/beat', {}).catch(function () {}) },
+          }, t('hb.beat'))),
       )
     }
 
