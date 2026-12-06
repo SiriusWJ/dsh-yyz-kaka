@@ -1,6 +1,6 @@
 {
   "name": "dsh-yyz-kaka",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "咔咔：一只住在 DeepSeek Harness 里的小螃蟹工作助手。独立预设人格（不加载工作区 AGENTS.md）、跨会话共享的记忆与主人画像、日记、画笔（SVG 自动转 PNG）、螃蟹声（没有任何 TTS，只会咔嚓/叩壳/咕噜/吱吱）、输入框旁的宠物与 5 秒生命线程。Kaka is a crab companion for DeepSeek Harness: its own agent preset, shared memory and portrait, a diary, a SVG pen, crab sounds only (no TTS), a desktop pet and a 5-second life thread.",
   "type": "module",
   "main": "lib/index.js",
@@ -74,12 +74,13 @@
   },
   "scripts": {
     "test": "node --test tests/runtime.test.mjs",
-    "smoke": "node tools/smoke-client.mjs && node --input-type=module tools/smoke-presets.mjs",
+    "smoke": "node tools/smoke-client.mjs && node --input-type=module tools/smoke-presets.mjs && node --input-type=module tests/tool-smoke.mjs",
     "sprite": "python tools/make-sprite.py",
     "preview": "python tools/make-preview.py",
     "check": "node --check lib/index.js && node --check lib/runtime.js && node --check lib/dsh-modules.js && node --check lib/art-store.mjs && node --check preset/kaka-memory.mjs && node --check preset/kaka-voice.mjs && node --check preset/kaka-draw.mjs && node --check client/client.js",
     "smoke:client": "node tools/smoke-client.mjs",
-    "smoke:presets": "node --input-type=module tools/smoke-presets.mjs"
+    "smoke:presets": "node --input-type=module tools/smoke-presets.mjs",
+    "smoke:tools": "node --input-type=module tests/tool-smoke.mjs"
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": "*"
