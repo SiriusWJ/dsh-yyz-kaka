@@ -27,10 +27,7 @@
 {
   "life": {
     "enabled": true,
-    "windowStart": "00:00",
-    "windowEnd": "08:00",
-    "idleHours": 3,          // 保留：仅用于"安静"判定，不再触发日记
-    "diaryAt": "23:00"       // 新增：固定写日记时间
+    "diaryAt": "23:00"       // 固定写日记时间（唯一的时间旋钮）
   },
   "heartbeat": {
     "enabled": true,
@@ -42,6 +39,8 @@
   }
 }
 ```
+
+> 作息窗口与静默阈值已删除：夜间免打扰固定 00:00–08:00（不可配置）。
 
 默认值写进 `runtime.DEFAULT_SETTINGS`，迁移时缺失字段自动补默认值（`getSettings` 的 merge 行为已支持）。
 
@@ -88,7 +87,7 @@ renderNightlyPrompt({ now, date, reason }) -> string
 
 规则：
 - `diary` 信号（到 diaryAt 且今天没写）→ L2，task=`nightly`
-- `diary-late`（过了 windowEnd 仍没写昨天的）→ L2
+- `diary-late`（昨天没写，且今天还没到 diaryAt）→ L2
 - `alarm` → L1；`care`/`night`/`greet`/`miss` → L1
 - L2 只有三种 task：`nightly` / `late-diary` / `care-line`
 - 门顺序：enabled → 免打扰（夜间只放夜间任务）→ 用户刚说话 → running → 去重 → 小时/日预算 → unanswered≥2
