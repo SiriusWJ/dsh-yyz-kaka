@@ -94,7 +94,7 @@ window.__ModuleLoader__.load({
         'group.pet': '宠物',
         'group.voice': '声音',
         'group.notify': '提示',
-        'group.life': '作息与记忆',
+        'group.life': '心跳',
         'row.moodAuto': '心情自动切换',
         'row.moodAuto.desc': '跟随任务状态切换专注 / 得意 / 担心 / 疲惫。',
         'row.ramble': '随机冒泡',
@@ -107,9 +107,6 @@ window.__ModuleLoader__.load({
         'row.notifyLevel.desc': '重要 = 长任务完成 / 需要决策 / 出错时响。',
         'row.lifeEnabled': '生命线程',
         'row.lifeEnabled.desc': '5 秒一跳，负责作息、闹钟、日记与夜间整理。',
-        'row.window': '作息窗口',
-        'row.window.desc': '窗口内长时间没人打扰就会写日记，然后进入整理状态。',
-        'row.idleHours': '静默阈值（小时）',
         'row.dataDir': '数据目录',
         'common.diagLoading': '检查中…',
         'action.testBeep': '听提示音',
@@ -175,7 +172,7 @@ window.__ModuleLoader__.load({
         'group.pet': 'Pet',
         'group.voice': 'Sounds',
         'group.notify': 'Notifications',
-        'group.life': 'Rhythm & memory',
+        'group.life': 'Heartbeat',
         'row.moodAuto': 'Automatic mood',
         'row.moodAuto.desc': 'Follow focus / proud / worried / tired with task state.',
         'row.ramble': 'Random chatter',
@@ -188,9 +185,6 @@ window.__ModuleLoader__.load({
         'row.notifyLevel.desc': 'Important = long task done / decision needed / error.',
         'row.lifeEnabled': 'Life thread',
         'row.lifeEnabled.desc': 'A 5s heartbeat driving rhythm, alarms, diary and nightly tidy-up.',
-        'row.window': 'Quiet window',
-        'row.window.desc': 'Inside the window, a long silence starts the diary, then memory tidy-up.',
-        'row.idleHours': 'Silence threshold (h)',
         'row.dataDir': 'Data directory',
         'common.diagLoading': 'Checking…',
         'action.testBeep': 'Test sound',
@@ -769,7 +763,7 @@ window.__ModuleLoader__.load({
         // 非咔咔会话 / 不在「对话」页签：只留一个 0 尺寸锚点
         return h('span', { ref: anchorRef, style: { display: 'inline-block', width: 0, height: 0 } })
       }
-      if (!settings || !settings.pet || settings.pet.enabled === false) {
+      if (!settings || !settings.pet) {
         return h('span', { ref: anchorRef, style: { display: 'inline-block', width: 0, height: 0 } })
       }
 
@@ -1162,22 +1156,6 @@ window.__ModuleLoader__.load({
         h(Group, { title: t('group.life') },
           h(Row, { label: t('row.lifeEnabled'), desc: t('row.lifeEnabled.desc') },
             h(Switch, { checked: !!settings.life.enabled, onChange: function (v) { patch('life', 'enabled', v) } })),
-          h(Row, { label: t('row.window'), desc: t('row.window.desc') },
-            h('input', {
-              className: 'dsc-kaka-text', value: settings.life.windowStart,
-              onChange: function (event) { patch('life', 'windowStart', event.target.value) },
-            }),
-            h('span', { className: 'dsc-kaka-sub' }, '→'),
-            h('input', {
-              className: 'dsc-kaka-text', value: settings.life.windowEnd,
-              onChange: function (event) { patch('life', 'windowEnd', event.target.value) },
-            })),
-          h(Row, { label: t('row.idleHours') },
-            h('input', {
-              type: 'number', min: 1, max: 8, step: 1,
-              className: 'dsc-kaka-num', value: settings.life.idleHours,
-              onChange: function (event) { patch('life', 'idleHours', Number(event.target.value) || 3) },
-            })),
           h(Row, { label: t('row.diaryAt'), desc: t('row.diaryAt.desc') },
             h('input', {
               className: 'dsc-kaka-text', value: settings.life.diaryAt || '23:00',

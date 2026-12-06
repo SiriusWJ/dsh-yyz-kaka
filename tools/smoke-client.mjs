@@ -316,15 +316,15 @@ const trajectoryMarkup = render(React.createElement(petSlot.component, {
 if (trajectoryMarkup.includes('#img')) throw new Error('轨迹页签不应该渲染宠物')
 if (!trajectoryMarkup.includes('#span')) throw new Error('轨迹页签应该只留锚点')
 
-// 2d) 关闭宠物：不渲染
+// 2d) 宠物没有开关：即使配置里缺字段也必须渲染（固定 80px）
 setStoredView('chat')
-const disabledMarkup = render(React.createElement(petSlot.component, {
+const alwaysMarkup = render(React.createElement(petSlot.component, {
   sessionId: 'session-x',
   t,
-  initialSettings: { ...petSettings, pet: { ...petSettings.pet, enabled: false } },
+  initialSettings: { ...petSettings, pet: { moodAuto: true, ramble: true } },
   useSessions: useSessionsFor('kaka'),
 }))
-if (disabledMarkup.includes('#img')) throw new Error('关闭宠物后不应该渲染图片')
+if (!alwaysMarkup.includes('#img')) throw new Error('宠物应该始终渲染')
 
 // 3) 设置 tab：加载态 + 带数据的完整渲染
 const settingsEmpty = render(React.createElement(settingsSlot.component, {
@@ -343,7 +343,7 @@ const settingsMarkup = render(React.createElement(settingsSlot.component, {
 for (const key of ['group.pet', 'group.voice', 'group.notify', 'group.life', 'row.moodAuto', 'row.ramble', 'row.sfxTest', 'row.volume', 'row.diaryAt', 'row.modelPerDay', 'row.modelPerHour']) {
   if (!settingsMarkup.includes(key)) throw new Error(`设置页缺少分组/行：${key}`)
 }
-for (const gone of ['group.data', 'row.petEnabled', 'row.petSize', 'row.dreamCompose', 'action.forceDream', 'action.clearMemory', 'action.selftest', 'row.voiceId', 'row.autoRead', 'row.maxChars', 'action.clearAudio']) {
+for (const gone of ['group.data', 'row.petEnabled', 'row.petSize', 'row.dreamCompose', 'action.forceDream', 'action.clearMemory', 'action.selftest', 'row.voiceId', 'row.autoRead', 'row.maxChars', 'action.clearAudio', 'row.window', 'row.idleHours']) {
   if (settingsMarkup.includes(gone)) throw new Error(`设置页不该再有：${gone}`)
 }
 
@@ -458,7 +458,7 @@ if (!/^星期[日一二三四五六]$/.test(helpers.weekdayOf('2026-11-14'))) th
 
 console.log('注入槽位 :', injected.join(', '))
 console.table(registrations.map(item => ({ slot: item.options.name, id: item.options.id, order: item.options.order })))
-console.log('渲染长度 : idle=%d kaka=%d disabled=%d settings(空)=%d settings(满)=%d',
-  idleMarkup.length, kakaMarkup.length, disabledMarkup.length, settingsEmpty.length, settingsMarkup.length)
+console.log('渲染长度 : idle=%d kaka=%d always=%d settings(空)=%d settings(满)=%d',
+  idleMarkup.length, kakaMarkup.length, alwaysMarkup.length, settingsEmpty.length, settingsMarkup.length)
 console.log('宠物根标记 : data-kaka-pet %s', kakaMarkup.includes('data-kaka-pet') ? '存在' : '缺失')
 console.log('\nCLIENT SMOKE OK')

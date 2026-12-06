@@ -30,30 +30,6 @@ test('billedChars：汉字算 2、ASCII 算 1', () => {
   assert.equal(runtime.billedChars('咔嚓!'), 5)
 })
 
-test('stripForSpeech：去掉代码块、链接、标题符号', () => {
-  const input = [
-    '## 标题',
-    '好的，这是结果：',
-    '```js',
-    'console.log(1)',
-    '```',
-    '详见 [文档](https://example.com) 与 `inline`。',
-  ].join('\n')
-  const out = runtime.stripForSpeech(input)
-  assert.ok(!out.includes('```'))
-  assert.ok(!out.includes('console.log'))
-  assert.ok(!out.includes('https://'))
-  assert.ok(out.includes('这是结果'))
-  assert.ok(out.includes('文档'))
-})
-
-test('firstSentenceWithin：不超上限且尽量凑整句', () => {
-  const text = '第一句话很短。第二句话也不长。第三句开始变得非常非常长以至于不可能一次念完。'
-  const out = runtime.firstSentenceWithin(text, 20)
-  assert.ok(runtime.billedChars(out) <= 20, `billed=${runtime.billedChars(out)}`)
-  assert.ok(out.length > 0)
-})
-
 test('记忆：写入、读取、渲染与摘要稳定', () => {
   runtime.writeMemory('agent', '# 长记忆\n- [决策] 用 deepseek-flash\n')
   runtime.writeMemory('user', '# 画像\n- 称呼：主人\n')
@@ -114,69 +90,43 @@ test('事件表：安排、到期、取出后清空', () => {
 })
 
 test('设置：补丁合并并夹紧数值', () => {
-  const next = runtime.patchSettings({ pet: { size: 999 }, voice: { volume: 9 } })
-  assert.equal(next.pet.size, 160, '尺寸要被夹到上限')
+  const next = runtime.patchSettings({ voice: { volume: 9 } })
   assert.equal(next.voice.volume, 1, '音量要被夹到 1')
   const settings = runtime.getSettings()
   assert.equal(settings.notify.level, 'important', '未提供的字段保持默认')
 })
 
-test('作息窗口：解析与判定', () => {
+test('设置：已移除窗口/静默阈值/宠物尺寸/嗓子字段', () => {
+  const settings = runtime.getSettings()
+  assert.equal(settings.life.windowStart, undefined)
+  assert.equal(settings.life.windowEnd, undefined)
+  assert.equal(settings.life.idleHours, undefined)
+  assert.equal(settings.pet.size, undefined)
+  assert.equal(settings.pet.enabled, undefined)
+  assert.equal(settings.voice.voiceId, undefined)
+  assert.equal(settings.voice.autoRead, undefined)
+})
+
+test('夜间窗口：固定 00:00–08:00，不可配置', () => {
   const at = hour => {
     const d = new Date()
     d.setHours(hour, 30, 0, 0)
     return d
   }
-  runtime.patchSettings({ life: { windowStart: '00:00', windowEnd: '08:00' } })
   assert.equal(runtime.inQuietWindow(at(3)), true)
-  assert.equal(runtime.inQuietWindow(at(12)), false)
-
-  // 跨午夜窗口
-  runtime.patchSettings({ life: { windowStart: '23:00', windowEnd: '06:00' } })
-  assert.equal(runtime.inQuietWindow(at(23)), true)
-  assert.equal(runtime.inQuietWindow(at(2)), true)
+  assert.equal(runtime.inQuietWindow(at(7)), true)
   assert.equal(runtime.inQuietWindow(at(8)), false)
+  assert.equal(runtime.inQuietWindow(at(23)), false)
 })
 
-test('quietDue：窗口外 / 已写过 / 静默足够 / 仍在活动', () => {
-  const at = hour => {
-    const d = new Date()
-    d.setHours(hour, 0, 0, 0)
-    return d
-  }
-  runtime.patchSettings({
-    life: { enabled: true, diary: true, windowStart: '00:00', windowEnd: '08:00', idleHours: 3 },
-  })
-  const state = runtime.getState()
-
-  // 窗口外
-  assert.equal(runtime.quietDue(at(12)).reason, 'outside-window')
-
-  // 今天已经写过
-  state.lastDiaryDate = runtime.dateKey()
-  state.lastHumanActivity = Date.now() - 5 * 3600_000
-  runtime.saveState()
-  assert.equal(runtime.quietDue(at(3)).reason, 'already-diary')
-
-  // 静默超过阈值 → 该写日记
-  state.lastDiaryDate = ''
-  state.lastHumanActivity = Date.now() - 4 * 3600_000
-  state.lastKakaActivity = 0
-  runtime.saveState()
-  assert.equal(runtime.quietDue(at(3)).due, true)
-
-  // 主人刚动过 → 不写
-  state.lastHumanActivity = Date.now()
-  runtime.saveState()
-  assert.equal(runtime.quietDue(at(3)).reason, 'still-active')
-})
-
-test('msUntilWindowEnd：返回正的剩余毫秒', () => {
-  runtime.patchSettings({ life: { windowStart: '00:00', windowEnd: '23:59' } })
-  const now = new Date()
-  now.setHours(12, 0, 0, 0)
-  const ms = runtime.msUntilWindowEnd(now)
-  assert.ok(ms > 0 && ms < 24 * 3600_000, `ms=${ms}`)
+test('msUntilWindowEnd：固定夜间窗口', () => {
+  const night = new Date()
+  night.setHours(3, 0, 0, 0)
+  const ms = runtime.msUntilWindowEnd(night)
+  assert.ok(ms > 0 && ms < 8 * 3600_000, `ms=${ms}`)
+  const day = new Date()
+  day.setHours(12, 0, 0, 0)
+  assert.equal(runtime.msUntilWindowEnd(day), 0)
 })
 
 test('pickRamble：总是从文案池里挑一条非空的话', () => {
@@ -201,9 +151,7 @@ test('心情：未知值回落到 idle', () => {
   assert.equal(mood.name, 'idle')
 })
 
-test('清理：音频缓存与记忆可清空', () => {
-  runtime.clearAudioCache()
-  assert.deepEqual(runtime.audioCacheStats().files, 0)
+test('清理：记忆可清空', () => {
   runtime.appendMemory('user', '- 临时')
   runtime.clearMemory()
   assert.ok(runtime.readMemory('user').includes('主人画像'))

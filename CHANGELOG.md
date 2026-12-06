@@ -15,6 +15,15 @@
 - **可观测**：`state.heartbeat.vitals`（最近 50 条）、`GET /kaka/heartbeat`、关于页一行"心跳 · 下次 X 分钟 · 今天 N/M 次" + 「拍一下」（纯本地，免费）。
 - **设置项**：写日记时间、每天/每小时模型次数。
 
+### 配置瘦身（去掉没用的旋钮）
+
+- **删除作息窗口与静默阈值**：`life.windowStart` / `life.windowEnd` / `life.idleHours` 从设置、界面、代码里全部移除；
+  夜间免打扰改为**固定 00:00–08:00**（不可配置），写日记只看 `life.diaryAt`。
+- 删除未使用/已废弃字段：`life.diary`、`life.dreamMemory`、`pet.size`、`pet.enabled`、`pet.side`、
+  `voice.voiceId`、`voice.autoRead`、`voice.cache`、`voice.maxBilledChars`（TTS 已于 0.2.x 移除）。
+- 旧 `settings.json` 里的这些键会在读取时自动剪掉；设置页「心跳」组只剩写日记时间与模型预算。
+- 顺带删除遗留的 TTS 合成、音频缓存与 `/kaka/audio*` 路由、凭据注入（只服务 TTS）。
+
 ### 修复
 
 - **心跳现在每拍都跑**：原先误放在「安静窗口内」分支里，白天永远不会触发（11:51 的固定日记因此没发）。
