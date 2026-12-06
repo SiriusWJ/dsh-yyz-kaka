@@ -139,3 +139,12 @@ renderNightlyPrompt({ now, date, reason }) -> string
 
 - 设置 `heartbeat.enabled=false` → 只保留旧行为（固定时间写日记）。
 - 完全回退：`git revert` 本批提交；`state.heartbeat` 是新增字段，旧代码忽略即可。
+
+---
+
+## 实现记录（2026-12-06）
+
+- 心跳决策从「安静窗口内」移到每拍执行；白天也生效。
+- 投递改用 `agent.followup`（空闲开轮 / 忙时排队），RPC prompt 兜底。
+- 日记/整理标记改由工具真正落盘时写入。
+- 老 home 会话被 DSH 判 `blocked`，已通过 `/kaka/debug/home-reset` 换新；旧会话保留。

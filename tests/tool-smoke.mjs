@@ -70,6 +70,7 @@ const cases = [
   { tool: 'kaka_diary', args: { text: '工具冒烟：日记写入成功' } },
   { tool: 'kaka_beep', args: { sound: 'clack' } },
   { tool: 'kaka_mood', args: { mood: 'proud' } },
+  { tool: 'kaka_memory', args: { action: 'replace', target: 'agent', content: '# MEMORY.md\n\n- 冒烟测试写入' }, label: 'kaka_memory(replace)' },
   { tool: 'kaka_remind', args: { afterMinutes: 5, what: '工具冒烟闹钟', mode: 'notify' } },
   {
     tool: 'kaka_draw',
@@ -99,6 +100,8 @@ for (const item of cases) {
 // 副作用检查
 const diary = join(home, 'kaka', 'diary', `${runtime.dateKey()}.md`)
 check('日记落盘', existsSync(diary) && readFileSync(diary, 'utf8').includes('工具冒烟'), diary)
+check('日记标记', runtime.getState().lastDiaryDate === runtime.dateKey(), runtime.getState().lastDiaryDate)
+check('整理标记', runtime.getState().lastDreamDate === runtime.dateKey(), runtime.getState().lastDreamDate)
 
 const artDir = join(home, 'kaka', 'art')
 const artFiles = existsSync(artDir) ? readdirSync(artDir) : []
@@ -120,4 +123,4 @@ if (failures.length) {
   for (const f of failures) console.error(' -', f)
   process.exit(1)
 }
-console.log(`TOOL SMOKE OK (${cases.length} 次调用，8 项副作用检查)`)
+console.log(`TOOL SMOKE OK (${cases.length} 次调用，10 项副作用检查)`)

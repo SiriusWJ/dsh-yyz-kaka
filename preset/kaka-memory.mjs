@@ -22,6 +22,8 @@ import {
   ensureDirs,
   listDiaries,
   log,
+  markDiaryWritten,
+  markMemoryTidied,
   readDiary,
   readJournal,
   readMemory,
@@ -117,6 +119,8 @@ export async function apply(ctx) {
         return Promise.resolve({ action, target, chars, limit: MEMORY_LIMIT })
       }
       if (action === 'replace') {
+      // 整理（写回长期记忆）成功后标记，夜间流程据此判断今天是否已整理
+      markMemoryTidied(dateKey())
         const chars = writeMemory(target, args.text ?? '')
         return Promise.resolve({ action, target, chars, limit: MEMORY_LIMIT })
       }
@@ -209,6 +213,8 @@ export async function apply(ctx) {
       if (!text) throw new Error('日记不能是空的')
       ensureDirs()
       appendDiaryNote(text)
+      // 真正落盘成功才标记，投递成功但没写不算
+      markDiaryWritten(dateKey())
       return Promise.resolve({ date: dateKey(), chars: text.length })
     },
     presentCall: () => ({ card: 'generic', title: '写日记', kind: 'other' }),

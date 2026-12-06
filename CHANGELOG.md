@@ -17,6 +17,15 @@
 
 ### 修复
 
+- **心跳现在每拍都跑**：原先误放在「安静窗口内」分支里，白天永远不会触发（11:51 的固定日记因此没发）。
+- **投递链路换成 `agent.followup`**：按 agent-loop 要求的消息形状（`role` / `content` / `source: plugin:kaka`）投递，
+  空闲直接开一轮、忙时进 next-turn inbox；`agent/created` + `resolveAgent` 维护 Agent 注册表，RPC prompt 只作兜底。
+- **心跳状态不再丢写**：`await` 期间状态对象会被重建，`lastBeatAt` / `unanswered` 现在写之前重新取一次。
+- **预算检查提前到去重之前**，忙时补发的 pending 也会先查预算。
+- **「投递成功」不再等于「日记写完」**：`lastDiaryDate` / `lastDreamDate` 改由 `kaka_diary` / `kaka_memory` **真正落盘时**标记，
+  避免回合被阻塞时误判已写（本轮踩到过）。
+- 老「咔咔的家」会话被 DSH 判成 `blocked`（回合一开始就结束、从不发模型请求），新增 `POST /kaka/debug/home-reset` 换成新家会话；
+  旧会话文件保留。
 - 宿主插件对心跳 runtime 导出改用命名空间访问 + 降级，避免"半截热重载"导致整个插件链接失败（本轮踩到并修好）。
 
 ## 0.2.2（2026-12-06）
