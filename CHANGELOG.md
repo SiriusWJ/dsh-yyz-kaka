@@ -2,6 +2,22 @@
 
 本文件记录咔咔插件的实质变更（按时间倒序）。
 
+## 0.4.0（2026-12-13）
+
+### 适配 DSH 0.3.0-rc.1
+
+- **删除的设置 tab 已迁移**：0.3.0 移除了 `settings.plugins.tab`，设置页改挂
+  `plugins.bundle.config`（key = `dsh-yyz-kaka`），在**插件页 → dsh-yyz-kaka → 配置**打开；
+  0.2.x 仍保留旧 tab 注入，两个版本都能用。
+- **预设工具面对齐 0.3.0 standard**：`tool-office` → `tool-document`（`office_*` → `document_*`）；
+  新增 `tool-cordis`（`cordis_inspect`）、`tool-plugin-market`（默认关闭）；
+  `tool-fs` 去掉 `applyPatch: false`（0.3.0 默认带 `apply_patch`）；plan-mode 说明对齐官方文本。
+- **版本声明**：`engines.dsh` 改为 `^0.2.2-rc.1 || ^0.3.0-rc.1`，`engines.node` 跟随 0.3.0 的 `>=24.22.3`。
+- **修复绘图栅格化**：Edge 158+ 的启动器会先退出、浏览器稍后才写截图，旧代码立刻检查文件于是退回 SVG；
+  现在给无头实例独立 `--user-data-dir` 并最多轮询 12 秒等文件出现，`kaka_draw` 又能生成 PNG 了。
+- 实测（DSH 0.3.0-rc.1 桌面端）：咔咔预设出现在新会话预设列表、宠物与浮层渲染正常、
+  会话工具表含 7 个 kaka_* 与 `apply_patch`、`cordis_inspect`。
+
 ## 0.3.0（2026-12-06）
 
 ### 新增：心跳系统（两批一起）

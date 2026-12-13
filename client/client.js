@@ -1753,7 +1753,23 @@ window.__ModuleLoader__.load({
         }, function KakaPetSlot(props) { return h(PetBoundary, null, h(KakaPet, props)) })
       })
 
-      // 设置页：放在「插件」设置里的一个 tab
+      // 设置页：0.3.0 起 `settings.plugins.tab` 已被移除，插件配置挂在
+      // 插件页对应 bundle 的 `plugins.bundle.config`（key = 包名）；
+      // 0.2.x 仍然用旧的 tab，所以两边都注入，哪边声明了就在哪边显示。
+      ctx.slots.inject('plugins.bundle.config', function () {
+        return ctx.slots.register({
+          name: 'plugins.bundle.config',
+          key: PLUGIN_ID,
+          inject: function () { return { t: t, openSession: openSessionById } },
+        }, function KakaBundleConfig(props) {
+          if (props.view === 'summary') {
+            return h('div', { className: 'dsc-kaka-view-empty' }, t('settings.summary'))
+          }
+          return h(PetBoundary, null, h(KakaSettings, props))
+        })
+      })
+
+      // 0.2.x 兼容：设置 → 插件 → 咔咔 tab
       ctx.slots.inject('settings.plugins.tab', function () {
         return ctx.slots.register({
           name: 'settings.plugins.tab',

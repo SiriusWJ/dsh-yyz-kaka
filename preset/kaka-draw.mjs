@@ -7,7 +7,9 @@
  */
 
 import { spawnSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync, unlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { loadDshPackage } from '../lib/dsh-modules.js'
 import { log } from '../lib/runtime.js'
 import { saveArt } from '../lib/art-store.mjs'
@@ -98,10 +100,16 @@ function rasterize(svgPath, pngPath, size) {
   if (!edge) return null
   const canvas = size || { width: 320, height: 240 }
   const fileUrl = `file:///${svgPath.replace(/\\/gu, "/")}`
+  // Edge 158+ 在默认用户目录被占用时不会写截图；给无头实例一个临时 profile。
+  const profileDir = join(tmpdir(), 'kaka-edge-profile')
+  try { mkdirSync(profileDir, { recursive: true }) } catch { /* 用不了就用默认 */ }
+  try { unlinkSync(pngPath) } catch { /* 没有旧文件 */ }
   const result = spawnSync(edge, [
     '--headless=new',
     '--disable-gpu',
     '--hide-scrollbars',
+    '--no-sandbox',
+    `--user-data-dir=${profileDir}`,
     '--force-device-scale-factor=2',
     '--default-background-color=00000000',
     `--window-size=${canvas.width},${canvas.height}`,
@@ -109,6 +117,12 @@ function rasterize(svgPath, pngPath, size) {
     fileUrl,
   ], { timeout: 20000, windowsHide: true })
   if (result.error) return null
+  // Edge 158+ 的启动器会先退出、浏览器稍后才写截图：最多等 12 秒轮询文件。
+  const deadline = Date.now() + 12000
+  const sleepCell = new Int32Array(new SharedArrayBuffer(4))
+  while (!existsSync(pngPath) && Date.now() < deadline) {
+    Atomics.wait(sleepCell, 0, 0, 150)
+  }
   return existsSync(pngPath) ? pngPath : null
 }
 

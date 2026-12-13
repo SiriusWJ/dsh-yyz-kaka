@@ -1,6 +1,6 @@
 {
   "name": "dsh-yyz-kaka",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "咔咔：一只住在 DeepSeek Harness 里的小螃蟹工作助手。独立预设人格（不加载工作区 AGENTS.md）、跨会话共享的记忆与主人画像、日记、画笔（SVG 自动转 PNG）、螃蟹声（没有任何 TTS，只会咔嚓/叩壳/咕噜/吱吱）、输入框旁的宠物与 5 秒生命线程。Kaka is a crab companion for DeepSeek Harness: its own agent preset, shared memory and portrait, a diary, a SVG pen, crab sounds only (no TTS), a desktop pet and a 5-second life thread.",
   "type": "module",
   "main": "lib/index.js",
@@ -62,15 +62,14 @@
     },
     "compatibility": {
       "dshReleases": {
-        "0.2.0-rc.2+": "compatible",
-        "0.2.1-rc.2+": "compatible",
-        "0.2.2-rc.1+": "compatible"
+        "0.2.2-rc.1+": "compatible",
+        "0.3.0-rc.1+": "compatible"
       }
     }
   },
   "engines": {
-    "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.0-rc.2 || >=0.2.1-rc.2 || >=0.2.2-rc.1"
+    "node": ">=24.22.3",
+    "dsh": "^0.2.2-rc.1 || ^0.3.0-rc.1"
   },
   "scripts": {
     "test": "node --test tests/runtime.test.mjs tests/heartbeat.test.mjs",

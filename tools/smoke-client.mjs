@@ -244,17 +244,25 @@ if (!Array.isArray(exported.inject) || !exported.inject.includes('slots')) throw
 exported.apply(ctx)
 
 const petSlot = registrations.find(item => item.options.name === 'conversation.input.overlay')
-const settingsSlot = registrations.find(item => item.options.name === 'settings.plugins.tab')
-if (!petSlot || !settingsSlot) throw new Error('缺少宠物或设置 tab 槽位')
+const bundleConfigSlot = registrations.find(item => item.options.name === 'plugins.bundle.config')
+const legacyTabSlot = registrations.find(item => item.options.name === 'settings.plugins.tab')
+if (!petSlot || !bundleConfigSlot) throw new Error('缺少宠物或 bundle 配置槽位')
+if (!legacyTabSlot) throw new Error('0.2.x 兼容的 settings.plugins.tab 没有注册')
 if (petSlot.options.id !== 'dsh-yyz-kaka-pet') throw new Error(`宠物槽位 id 变了：${petSlot.options.id}`)
-if (settingsSlot.options.id !== 'kaka') throw new Error(`设置 tab id 变了：${settingsSlot.options.id}`)
+if (bundleConfigSlot.options.key !== 'dsh-yyz-kaka') throw new Error(`bundle 配置 key 变了：${bundleConfigSlot.options.key}`)
+if (legacyTabSlot.options.id !== 'kaka') throw new Error(`设置 tab id 变了：${legacyTabSlot.options.id}`)
+
 
 const t = key => key
+
+// 0.3.0 的 bundle 配置页要求 view=summary 只渲染一行摘要
+const bundleSummary = render(React.createElement(bundleConfigSlot.component, { view: 'summary', t }))
+if (!bundleSummary.includes('settings.summary')) throw new Error(`bundle 配置摘要没有渲染：${bundleSummary.slice(0, 120)}`)
 const petSettings = {
-  pet: { enabled: true, size: 80, moodAuto: true, ramble: true },
-  voice: { voiceId: 'stella', volume: 0.6, autoRead: true, cache: true, maxBilledChars: 200 },
+  pet: { moodAuto: true, ramble: true },
+  voice: { volume: 0.6 },
   notify: { level: 'important' },
-  life: { enabled: true, windowStart: '00:00', windowEnd: '08:00', idleHours: 3 },
+  life: { enabled: true, diaryAt: '23:00' },
 }
 
 const useSessionsFor = preset => selector => selector({
@@ -327,14 +335,14 @@ const alwaysMarkup = render(React.createElement(petSlot.component, {
 if (!alwaysMarkup.includes('#img')) throw new Error('宠物应该始终渲染')
 
 // 3) 设置 tab：加载态 + 带数据的完整渲染
-const settingsEmpty = render(React.createElement(settingsSlot.component, {
+const settingsEmpty = render(React.createElement(legacyTabSlot.component, {
   t,
   close: () => {},
   openSession: () => true,
 }))
 if (!settingsEmpty.includes('dsc-kaka-settings')) throw new Error(`设置页没有渲染出容器：${settingsEmpty.slice(0, 160)}`)
 
-const settingsMarkup = render(React.createElement(settingsSlot.component, {
+const settingsMarkup = render(React.createElement(legacyTabSlot.component, {
   t,
   close: () => {},
   openSession: () => true,
