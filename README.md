@@ -3,7 +3,7 @@
 > 一只住在 DeepSeek Harness 里的小螃蟹工作助手。
 > 她有自己的**人格预设**、**跨会话共享的记忆**、**画笔**、**螃蟹声**，以及一条 **5 秒一跳的生命线程**。
 
-`v0.4.0` · 支持 DSH `0.2.2-rc.1+` / `0.3.0-rc.1+` · MIT
+`v0.5.0` · 支持 DSH `0.2.2-rc.1+` / `0.3.0-rc.1+` / `0.4.0-alpha.1+` · MIT
 
 <p align="center">
   <img src="sprite.png" width="120" alt="咔咔" />
@@ -33,7 +33,7 @@
 
 ```json
 { "icon": "icon.png", "keywords": ["dsh-plugin", ...],
-  "engines": { "dsh": "^0.2.2-rc.1 || ^0.3.0-rc.1" },
+  "engines": { "dsh": "^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1" },
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" }, "compatibility": { "dshReleases": { ... } } } }
 ```
 

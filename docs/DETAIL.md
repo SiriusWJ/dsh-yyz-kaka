@@ -61,9 +61,9 @@ $DSH_HOME/kaka/
 
 | DSH 版本 | 状态 |
 |---|---|
-| `0.2.0-rc.2+` | compatible |
-| `0.2.1-rc.2+` | compatible |
 | `0.2.2-rc.1+` | compatible |
+| `0.3.0-rc.1+` | compatible |
+| `0.4.0-alpha.1+` | compatible |
 
 `package.json` 里通过 `engines.dsh` 与 `dsh.compatibility.dshReleases` 声明，dsh-market 直接读取。
 

@@ -2,6 +2,21 @@
 
 本文件记录咔咔插件的实质变更（按时间倒序）。
 
+## 0.5.0（2026-12-25）
+
+### 适配 DSH 0.4.0-alpha.1
+
+- **版本声明**：`engines.dsh` 改为 `^0.2.2-rc.1 || ^0.3.0-rc.1 || ^0.4.0-alpha.1`；
+  0.4.0-alpha.1 下旧声明会被 `incompatible-version` 拒绝并禁用 bundle，更新后已重新启用。
+- **移除 workflow 相关行**（0.3.0-rc.3 已删除 workflow/Ralph 工具与引擎）：预设里不再有 `workflow-ptc`、`tool-workflow`。
+- **取消 `delegation` 分组**：`tool-subagent-control`、`tool-subagent`、`tool-subagent-fork` 提升为预设顶层行，与 0.4.0 standard 一致。
+- **新增 `progress-updates`**（`@deepseek-ai/dsh-progress-updates`），对齐 0.4.0 standard 预设。
+- plan-mode 说明文本与 0.4.0 standard 逐字一致（核对通过）。
+- **适配 0.4.0 的归档会话拦截**：0.4.0 新增 `archived-session-gate`，已归档会话的回合会以 `blocked` 结束、不发模型请求。
+  旧「咔咔的家」在升级前已被归档，心跳投递空转并白白消耗预算。现在 `ensureHomeSession()` 与 `heartbeatTick()` 会读
+  `workspaceRegistry.archivedSessionIds`，发现家被归档就自动换一个新家（旧会话仍留在归档里），不再往归档会话投递。
+- 已核对未受影响的接口：`sessionController`（create/prompt/state/resolveAgent）、`session/event`、`agent/created`、`ctx.tools`、`plugins.bundle.config` 与 `conversation.input.overlay` slot、`uiWorkspace.openSession`。
+
 ## 0.4.0（2026-12-13）
 
 ### 适配 DSH 0.3.0-rc.1
