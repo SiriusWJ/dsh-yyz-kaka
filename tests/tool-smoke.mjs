@@ -4,7 +4,7 @@
  * 覆盖：参数 schema、执行结果、输出 schema、以及落盘副作用
  * （日记、画作、发件箱、事件表、心情）。
  *
- * 运行：node --input-type=module tests/tool-smoke.mjs
+ * 运行：node tests/tool-smoke.mjs
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'

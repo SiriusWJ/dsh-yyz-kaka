@@ -1,8 +1,14 @@
 // 冒烟测试：在真实 DSH 运行时（Electron asar 感知）里加载预设插件，
 // 用假 ctx 收集注册结果，验证 defineTool 解析与工具 schema 形态。
-import { pathToFileURL } from 'node:url'
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 
-const root = pathToFileURL('D:/Code/dsh-yyz-kaka/').href
+const home = mkdtempSync(join(tmpdir(), 'kaka-presets-'))
+process.env.DSH_HOME = home
+process.on('exit', () => rmSync(home, { recursive: true, force: true }))
+const root = new URL('../', import.meta.url).href
 
 const registered = []
 const sections = []
@@ -45,12 +51,9 @@ for (const def of registered) {
   console.log(`- ${def.name}: props=${Object.keys(def.parameters?.properties || {}).join('|')} required=${required.join('|')}`)
 }
 const sample = registered.find(d => d.name === 'kaka_beep')
-if (sample) {
-  console.log('kaka_beep output schema:', JSON.stringify(sample.output?.schema)?.slice(0, 200))
-  const rendered = sample.output?.render({}, { cached: true, billedChars: 0, spoken: '咔嚓', audioUrl: '/kaka/audio/x.wav' })
-  console.log('render sample:', JSON.stringify(rendered))
-  const value = await sample.execute({ text: '  ' }, { signal: undefined, agent: undefined })
-    .then(() => 'unexpected-ok').catch(err => 'expected-error: ' + err.message)
-  console.log('empty text ->', value)
-}
+assert.ok(sample, 'missing kaka_beep')
+const args = { sound: 'clack' }
+const value = await sample.execute(args, { signal: new AbortController().signal })
+assert.equal(value.sound, args.sound)
+assert.match(sample.output.render(args, value)[0].text, /clack/)
 console.log('SMOKE OK')
